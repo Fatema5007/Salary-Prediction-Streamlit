@@ -2,6 +2,8 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import pickle
+import urllib.request
+import os
 
 # Page layout configuration
 st.set_page_config(page_title="Salary Prediction System", layout="centered")
@@ -12,7 +14,15 @@ st.write("This application uses a trained Random Forest Regressor to estimate an
 # Load serialized machine learning components
 @st.cache_resource
 def load_assets():
-    with open('best_salary_model.pkl', 'rb') as f:
+    model_path = 'best_salary_model.pkl'
+    
+    # Check if the large model file exists; if not, download it seamlessly from Google Drive
+    if not os.path.exists(model_path):
+        with st.spinner("Downloading trained model components... Please wait."):
+            url = 'https://drive.google.com/uc?export=download&id=163a-z0i3E0kMGCRc3wo9b0LL7StbY1cI'
+            urllib.request.urlretrieve(url, model_path)
+            
+    with open(model_path, 'rb') as f:
         model = pickle.load(f)
     with open('binary_encoder.pkl', 'rb') as f:
         encoder = pickle.load(f)
